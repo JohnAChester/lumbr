@@ -1,0 +1,85 @@
+{
+  "correctness": {
+    "humans": {
+      "n": 50,
+      "pairs": {
+        "john-patricia": {
+          "kappa": 0.642,
+          "agree": 0.82
+        },
+        "john-jieun": {
+          "kappa": 0.718,
+          "agree": 0.86
+        },
+        "patricia-jieun": {
+          "kappa": 0.92,
+          "agree": 0.96
+        }
+      },
+      "fleiss": 0.759
+    },
+    "judge_vs_human": {
+      "john": {
+        "kappa": 0.718,
+        "agree": 0.86
+      },
+      "patricia": {
+        "kappa": 0.92,
+        "agree": 0.96
+      },
+      "jieun": {
+        "kappa": 1.0,
+        "agree": 1.0
+      }
+    }
+  },
+  "completeness_facts": {
+    "humans": {
+      "n": 205,
+      "pairs": {
+        "john-patricia": {
+          "kappa": 0.724,
+          "agree": 0.863
+        },
+        "john-jieun": {
+          "kappa": 0.704,
+          "agree": 0.854
+        },
+        "patricia-jieun": {
+          "kappa": 0.94,
+          "agree": 0.971
+        }
+      },
+      "fleiss": 0.789
+    },
+    "judge_vs_human": {
+      "john": {
+        "kappa": 0.632,
+        "agree": 0.82
+      },
+      "patricia": {
+        "kappa": 0.889,
+        "agree": 0.946
+      },
+      "jieun": {
+        "kappa": 0.89,
+        "agree": 0.946
+      }
+    }
+  },
+  "sample": {
+    "seed": 24,
+    "n_items": 50,
+    "runs": [
+      "gen_r1_p7",
+      "gen_r2_p7",
+      "gen_r3_p7",
+      "gen_r4_p7",
+      "gen_r5_p7",
+      "gen_r5_r6_p7",
+      "gen_r1_r4_p7"
+    ]
+  },
+  "judge_dir": "judge",
+  "git_commit": "3ecd32c"
+}
