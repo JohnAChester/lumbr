@@ -1,4 +1,4 @@
 fastapi>=0.110
 numpy
-onnxruntime
+onnxruntime==1.32.0
 tokenizers
