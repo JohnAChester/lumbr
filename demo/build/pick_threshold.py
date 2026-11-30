@@ -37,6 +37,8 @@ def choose_threshold(answerable_scores: list[float], margin: float = MARGIN) -> 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--artifacts", type=Path, required=True)
+    ap.add_argument("--hf", action="store_true",
+                    help="read the questions straight from Hugging Face instead of the team's Drive copy")
     args = ap.parse_args()
     if not DEV_IDS.exists():
         sys.exit(f"missing {DEV_IDS}: the dev split is required (never fall back to all questions)")
@@ -47,7 +49,11 @@ def main() -> None:
     index = DenseIndex.load(args.artifacts)
     docs = store_doc_ids(args.artifacts)
 
-    qs = data.load_questions()
+    if args.hf:
+        import pandas as pd
+        qs = pd.read_parquet(data.questions_from_hf())
+    else:
+        qs = data.load_questions()
     qs = qs[qs.question_id.isin(dev)]
     answerable = qs[qs.expected_doc_ids.map(lambda d: len(d) > 0 and set(d) <= docs)]
     inf = qs[qs.question_type == "info_not_found"]

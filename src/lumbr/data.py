@@ -90,6 +90,18 @@ def load_questions():
     return pd.read_parquet(stage_local()["questions"])
 
 
+def questions_from_hf() -> Path:
+    """Only the questions file (~0.4 MB) at the pinned revision, from the Hugging Face cache.
+
+    For machines without the team's Drive copy, e.g. the submission's local demo, which would
+    otherwise need the 1.4 GB documents file that stage_local() requires.
+    """
+    from huggingface_hub import hf_hub_download
+
+    return Path(hf_hub_download(repo_id=HF_REPO, filename=FILES["questions"],
+                                repo_type="dataset", revision=HF_REVISION))
+
+
 def load_documents(columns: list[str] | None = None):
     """Benchmark documents as a pandas DataFrame.
 

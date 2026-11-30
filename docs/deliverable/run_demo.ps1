@@ -38,7 +38,14 @@ if (-not (Test-Path (Join-Path $Art "config.json"))) {
     Write-Host "Building the artifacts from the sample passages (5-15 minutes on a CPU)..."
     & $Py (Join-Path $Src "demo\build\build_artifacts.py") --passages (Join-Path $Here "sample_data\sample_passages.jsonl") --out $Art
     if ($LASTEXITCODE) { throw "build_artifacts failed" }
-    & $Py (Join-Path $Src "demo\build\pick_threshold.py") --artifacts $Art
+}
+
+# Separate step, so a run stopped here resumes without rebuilding. Reads the 100 dev questions
+# (0.4 MB question file from Hugging Face) to set the similarity filter's threshold.
+$Config = Get-Content (Join-Path $Art "config.json") -Raw | ConvertFrom-Json
+if ($null -eq $Config.threshold) {
+    Write-Host "Picking the similarity threshold from the dev questions..."
+    & $Py (Join-Path $Src "demo\build\pick_threshold.py") --artifacts $Art --hf
     if ($LASTEXITCODE) { throw "pick_threshold failed" }
 }
 
