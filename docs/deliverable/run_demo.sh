@@ -28,7 +28,13 @@ fi
 if [ ! -f "$ART/config.json" ]; then
   echo "Building the artifacts from the sample passages (5-15 minutes on a CPU)..."
   "$PY" "$SRC/demo/build/build_artifacts.py" --passages "$HERE/sample_data/sample_passages.jsonl" --out "$ART"
-  "$PY" "$SRC/demo/build/pick_threshold.py" --artifacts "$ART"
+fi
+
+# Separate step, so a run stopped here resumes without rebuilding. Reads the 100 dev questions
+# (0.4 MB question file from Hugging Face) to set the similarity filter's threshold.
+if "$PY" -c 'import json, sys; sys.exit(json.load(open(sys.argv[1]))["threshold"] is not None)' "$ART/config.json"; then
+  echo "Picking the similarity threshold from the dev questions..."
+  "$PY" "$SRC/demo/build/pick_threshold.py" --artifacts "$ART" --hf
 fi
 
 echo

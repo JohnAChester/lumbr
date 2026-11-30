@@ -39,8 +39,8 @@ a laptop CPU. Later runs skip straight to starting the service at http://127.0.0
 **Ask it something** (in a second terminal, from this folder):
 
 ```bash
-.venv/Scripts/python ask.py "Who owns the egress contract testbed?"    # Windows
-.venv/bin/python ask.py "Who owns the egress contract testbed?"        # macOS / Linux
+.venv/Scripts/python ask.py "Who volunteered to be the captain for the office summer softball team?"   # Windows
+.venv/bin/python ask.py "Who volunteered to be the captain for the office summer softball team?"       # macOS / Linux
 ```
 
 `ask.py` prints the five sources Lumbr would give the generator, with their scores. To get a written,
