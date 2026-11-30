@@ -1,3 +1,6 @@
 # The generator prompt is fingerprinted (SHA-256) in every run and checked by the demo,
 # so its bytes must be identical on every machine (see src/lumbr/generate.py load_prompt).
 src/lumbr/prompts/*.json text eol=lf
+
+# Shell scripts run under bash on macOS/Linux (the deliverable's run_demo.sh): keep LF everywhere.
+*.sh text eol=lf

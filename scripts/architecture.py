@@ -2,7 +2,8 @@
 above, the shared indexes in the middle, online answering below.
 
 Usage (CPU only; needs matplotlib, which is in the `figures` extra):
-    python scripts/architecture.py
+    python scripts/architecture.py            # report version
+    python scripts/architecture.py --slides   # deck version, results/figures/slides/
 
 Writes results/figures/architecture.png. The numbers in the boxes are typed in from
 the report (section 4 data, section 5 components); edit BOXES if they change.
@@ -27,11 +28,28 @@ NEUTRAL_FILL, NEUTRAL_EDGE = "#f4f4f2", "#a3a29c"
 BLUE_FILL, ORANGE_FILL = "#e3eefb", "#fdebe2"
 BAND = "#fafaf8"
 
+BAND_EDGE, BAND_LABEL, PAGE = "#e4e3df", MUTED, "white"
+ARROW = MUTED
 STYLES = {
     "neutral": (NEUTRAL_FILL, NEUTRAL_EDGE),
     "blue": (BLUE_FILL, BLUE),
     "orange": (ORANGE_FILL, ORANGE),
 }
+
+
+def use_slides_theme() -> None:
+    """The deck's dark scheme (see scripts/figures_slides.py): cards on dark brown,
+    green for retrieval, cream for the reranker."""
+    global INK, INK_2, MUTED, BAND, BAND_EDGE, BAND_LABEL, PAGE, ARROW, STYLES, OUT
+    bg, card, green, cream = "#2a1f19", "#3a2e28", "#adc690", "#f3eee6"
+    INK, INK_2, MUTED = cream, "#cfc6bb", "#9a8c80"
+    BAND, BAND_EDGE, BAND_LABEL, PAGE, ARROW = card, card, green, bg, "#9a8c80"
+    STYLES = {
+        "neutral": (bg, "#5a4d44"),
+        "blue": (bg, green),
+        "orange": (bg, cream),
+    }
+    OUT = OUT.parent / "slides" / OUT.name
 
 
 def box(ax, x, y, w, h, title, sub="", style="neutral", dashed=False):
@@ -53,7 +71,7 @@ def box(ax, x, y, w, h, title, sub="", style="neutral", dashed=False):
 
 def arrow(ax, x0, y0, x1, y1, label=None, label_dx=0.12):
     ax.annotate("", xy=(x1, y1), xytext=(x0, y0), zorder=1,
-                arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.2,
+                arrowprops=dict(arrowstyle="-|>", color=ARROW, lw=1.2,
                                 shrinkA=0, shrinkB=0, mutation_scale=11))
     if label:
         ax.text((x0 + x1) / 2 + label_dx, (y0 + y1) / 2, label, fontsize=7.2,
@@ -61,19 +79,19 @@ def arrow(ax, x0, y0, x1, y1, label=None, label_dx=0.12):
 
 
 def line(ax, xs, ys):
-    ax.plot(xs, ys, color=MUTED, lw=1.2, zorder=1, solid_capstyle="butt")
+    ax.plot(xs, ys, color=ARROW, lw=1.2, zorder=1, solid_capstyle="butt")
 
 
 def band(ax, y0, y1, label):
     ax.add_patch(FancyBboxPatch(
         (0.15, y0), 15.7, y1 - y0, boxstyle="round,pad=0,rounding_size=0.2",
-        facecolor=BAND, edgecolor="#e4e3df", linewidth=1.0, zorder=0))
+        facecolor=BAND, edgecolor=BAND_EDGE, linewidth=1.0, zorder=0))
     ax.text(15.65, y1 - 0.22, label, ha="right", va="top", fontsize=8.5,
-            fontweight="bold", color=MUTED)
+            fontweight="bold", color=BAND_LABEL)
 
 
 def main() -> None:
-    fig, ax = plt.subplots(figsize=(12, 9.4))
+    fig, ax = plt.subplots(figsize=(12, 9.4), facecolor=PAGE)
     ax.set_xlim(0, 16)
     ax.set_ylim(0, 12.5)
     ax.set_aspect("equal")
@@ -104,7 +122,7 @@ def main() -> None:
     # ---- indexes ---------------------------------------------------------------
     idx_y, idx_h = 5.45, 1.05
     ax.text(0.4, idx_y + idx_h + 0.62, "INDEXES  (built offline, searched online)",
-            fontsize=8.5, fontweight="bold", color=MUTED, va="center")
+            fontsize=8.5, fontweight="bold", color=BAND_LABEL, va="center")
     idx = [
         (0.4, "R1  BM25", "Pyserini / Lucene"),
         (4.3, "R2  bge-base-en-v1.5", "FAISS"),
@@ -160,9 +178,13 @@ def main() -> None:
         dashed=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT, dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT, dpi=200, bbox_inches="tight", facecolor=PAGE)
     print(f"wrote {OUT}")
 
 
 if __name__ == "__main__":
+    import sys
+
+    if "--slides" in sys.argv:
+        use_slides_theme()
     main()
