@@ -45,4 +45,6 @@ lumbr = ["prompts/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["demo/backend", "demo/build"]
+# data/ holds local data and the unpacked deliverable (a second copy of the tests); pytest's defaults kept
+norecursedirs = ["data", ".*", "*.egg", "build", "dist", "venv", "node_modules"]
 markers = ["artifacts: needs demo/backend/artifacts built by demo/build/build_artifacts.py"]
