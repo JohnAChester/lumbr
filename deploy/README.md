@@ -5,10 +5,10 @@ AWS Lightsail server, because the full corpus and indexes (~7 GB) don't fit a Ve
 
 | | |
 |---|---|
-| Server | Lightsail `lumbr-search`, plan `medium_3_0` (4 GB RAM, 2 vCPU, 80 GB), Ubuntu 24.04, us-east-1a, $24/month |
+| Server | Lightsail, plan `large_3_0` (8 GB RAM, 2 vCPU, 160 GB), Ubuntu 24.04, us-east-1a, $44/month. Restored on 2026-12-06 from a snapshot of the original 4 GB instance `lumbr-search` (`medium_3_0`, $24/month) |
 | Address | static IP `lumbr-search-ip`, DNS A record `api` on Cloudflare (DNS only, not proxied) |
-| Firewall | 22 from John's IP only; 80 and 443 open |
-| Backups | one manual Lightsail snapshot once the demo is final (rebuild from this folder otherwise) |
+| Firewall | 22 from John's IP only (plus Lightsail browser SSH); 80 and 443 open |
+| Backups | manual Lightsail snapshot of the 4 GB instance, taken 2026-12-06 before the move to 8 GB (rebuild from this folder otherwise) |
 | Monitoring | external uptime check on `/health`, email to John |
 | Updates | unattended security upgrades; automatic reboot at 09:00 UTC (4 am ET) when one needs it |
 | AWS access | IAM user `lumbr-dev` from [`aws/iam-cli-user.yaml`](aws/iam-cli-user.yaml): Lightsail in us-east-1 only, no root |
@@ -38,8 +38,12 @@ Vercel site --HTTPS + Bearer key--> nginx :443 (Let's Encrypt, 10 req/s per IP, 
 
 ## Why it's set up this way
 
-- **4 GB plan.** The process holds ~1.5 GB, and the rest is page cache for the 1.1 GB FAISS index and the BM25
-  postings. Swap (2 GB) is a safety net and normally unused.
+- **8 GB plan (since 2026-12-06).** The tuning below was done on the 4 GB plan, where the process held ~1.5 GB
+  and the rest was page cache for the 1.1 GB FAISS index and the BM25 postings, with ~1.5 GB left available.
+  The move to 8 GB leaves ~4.6 GB available with everything cached, so another service can share the box.
+  Anything else run here must have a systemd memory cap and a lower priority, so it can't push the indexes
+  out of the cache. Measured after the move: 150 sequential k=1 calls, median 0.25 s, max 0.31 s. Swap (2 GB)
+  is a safety net and normally unused.
 - **CPU-only PyTorch.** `pip install -e ".[demo,demo-b0]"` pulls the CUDA build by default. On this server it
   loaded unused GPU libraries, used ~5 GB more disk, and pushed the index out of RAM, so some queries took
   8-60 s. `setup.sh` installs the CPU wheel first.
@@ -89,4 +93,13 @@ SSH refused: John's IP changed. Update the port 22 rule (Lightsail console, or `
 1. Create the instance and static IP above, import the SSH key, and set the firewall.
 2. `scp ~/.lumbr/backend_key ubuntu@<ip>:/tmp/backend_key`, then run `lightsail/setup.sh` on the server.
 3. Follow the manual steps it prints: HF login and download, start the service, DNS record, certbot.
-4. Faster alternative: restore the snapshot as a new instance and move the static IP to it.
+4. Faster alternative: restore the snapshot as a new instance and move the static IP to it. Done on 2026-12-06
+   (4 GB to 8 GB). What to expect:
+   - **Firewall rules don't come with the snapshot.** The new instance starts with 22 open to everyone and no 443.
+     Set them as above before moving the IP.
+   - **The SSH host key changes** (new keys on first boot), so SSH warns that the key changed. Check the
+     fingerprint in Lightsail's browser SSH (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) before trusting it.
+   - **The restored disk is slow until every block has been read once.** Right after the move, searches peaked at
+     1.5 s. Reading every file once fixes it:
+     `sudo nice -n 19 ionice -c3 find /srv/lumbr -type f -exec cat {} + > /dev/null` (8.8 GB, over 10 minutes).
+   - Let the new instance warm up for ~5 minutes before moving the static IP, so downtime is about a minute.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the lumbr B0 search server on a fresh Lightsail Ubuntu 24.04 instance (4 GB plan).
+# Rebuild the lumbr B0 search server on a fresh Lightsail Ubuntu 24.04 instance (4 GB plan or larger; it runs on 8 GB).
 #
 # Run as the `ubuntu` user from a checkout of this repo on the server:
 #   scp ~/.lumbr/backend_key ubuntu@<ip>:/tmp/backend_key
