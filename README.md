@@ -98,7 +98,7 @@ code or documentation; the rest is linked below and can be rebuilt with the note
 |---|---|---|
 | Benchmark source data | 2.5 GB | Drive `lumbr-data/raw/` |
 | The 772,960-passage file (2.0 GB) and other processed files | 4.0 GB | Drive `lumbr-data/processed/` |
-| Indexes: BM25 Lucene 1.2 GB, R2 3.6 GB, R3 4.0 GB, R4 1.3 GB | 10.1 GB | Drive `lumbr-data/indexes/` |
+| Indexes: BM25 Lucene 1.2 GB, R2 3.6 GB, R3 4.0 GB, R4 1.2 GB | 10.0 GB | Drive `lumbr-data/indexes/` |
 | Synthetic training questions and hard negatives for R4 | 0.4 GB | Drive `lumbr-data/synth/` |
 | Fine-tuned R4 model (with checkpoints) | 3.1 GB | Drive `lumbr-data/models/` |
 | Every run: retrieved IDs, answers, judge verdicts, `meta.json` | 43 MB | Drive `lumbr-data/runs/` |
