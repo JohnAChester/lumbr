@@ -130,7 +130,7 @@ The full working data is about 20 GB and is not in this archive:
 |---|---|
 | Benchmark source data | 2.5 GB |
 | Passages (772,960) and other processed files | 4.0 GB |
-| Indexes: BM25 1.2 GB, R2 3.6 GB, R3 4.0 GB, R4 1.3 GB | 10.1 GB |
+| Indexes: BM25 1.2 GB, R2 3.6 GB, R3 4.0 GB, R4 1.2 GB | 10.0 GB |
 | Synthetic training questions and hard negatives | 0.4 GB |
 | Fine-tuned R4 model and checkpoints | 3.1 GB |
 | Every run's retrieved IDs, answers and judge verdicts | 43 MB |
